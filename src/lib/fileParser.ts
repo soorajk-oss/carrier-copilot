@@ -24,6 +24,7 @@ export async function parseFile(file: File): Promise<ParsedFile> {
     const buffer = Buffer.from(await file.arrayBuffer())
     const pdfParse = (await import('pdf-parse')).default
     const data = await pdfParse(buffer)
+    if (!data.text.trim()) throw new Error(`No text could be extracted from PDF: ${file.name}`)
     return { name: file.name, type: 'text', content: data.text }
   }
 
@@ -31,6 +32,7 @@ export async function parseFile(file: File): Promise<ParsedFile> {
     const buffer = await file.arrayBuffer()
     const mammoth = await import('mammoth')
     const result = await mammoth.extractRawText({ buffer: Buffer.from(buffer) })
+    if (!result.value.trim()) throw new Error(`No text could be extracted from Word document: ${file.name}`)
     return { name: file.name, type: 'text', content: result.value }
   }
 
@@ -42,6 +44,7 @@ export async function parseFile(file: File): Promise<ParsedFile> {
       const sheet = workbook.Sheets[name]
       return `Sheet: ${name}\n${XLSX.utils.sheet_to_csv(sheet)}`
     }).join('\n\n')
+    if (!text.trim()) throw new Error(`No text could be extracted from Excel file: ${file.name}`)
     return { name: file.name, type: 'text', content: text }
   }
 

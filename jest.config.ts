@@ -8,7 +8,7 @@ const config: Config = {
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
-    '^cheerio$': '<rootDir>/node_modules/cheerio/dist/commonjs/slim.js',
+    '^cheerio$': '<rootDir>/node_modules/cheerio/dist/commonjs/index',
   },
 }
 
