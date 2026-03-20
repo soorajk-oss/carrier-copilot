@@ -7,9 +7,9 @@ export async function POST(req: Request) {
 
   try {
     if (action === 'create') {
-      const { summary, checklistHtml } = body
+      const { summary, checklistHtml, projectKey } = body
       const adf = htmlToAdf(checklistHtml)
-      const result = await createJiraTicket(summary, adf)
+      const result = await createJiraTicket(summary, adf, projectKey)
       return Response.json(result)
     }
 

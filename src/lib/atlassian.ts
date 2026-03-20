@@ -32,12 +32,12 @@ async function atlassianFetch(url: string, options: RequestInit): Promise<Respon
   return res
 }
 
-export async function createJiraTicket(summary: string, descriptionAdf: AdfDoc): Promise<ExportResult> {
+export async function createJiraTicket(summary: string, descriptionAdf: AdfDoc, projectKey?: string): Promise<ExportResult> {
   const res = await atlassianFetch(`${baseUrl()}/rest/api/3/issue`, {
     method: 'POST',
     body: JSON.stringify({
       fields: {
-        project: { key: process.env.JIRA_PROJECT_KEY },
+        project: { key: projectKey ?? process.env.JIRA_PROJECT_KEY },
         summary,
         description: descriptionAdf,
         issuetype: { name: 'Task' },

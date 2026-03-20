@@ -20,6 +20,7 @@ interface Props {
 }
 
 export function ExportPanel({ checklistHtml, internalHtml, allHtml, carrierName }: Props) {
+  const [projectKey, setProjectKey] = useState('')
   const [ticketId, setTicketId] = useState('')
   const [pageId, setPageId] = useState('')
   const [states, setStates] = useState<Record<ExportAction, ExportState>>({
@@ -42,7 +43,7 @@ export function ExportPanel({ checklistHtml, internalHtml, allHtml, carrierName 
 
     if (action === 'jira-create') {
       endpoint = '/api/export/jira'
-      body = { action: 'create', summary: pageTitle, checklistHtml }
+      body = { action: 'create', summary: pageTitle, checklistHtml, projectKey }
     } else if (action === 'jira-comment') {
       endpoint = '/api/export/jira'
       body = { action: 'comment', ticketId, internalHtml }
@@ -93,9 +94,15 @@ export function ExportPanel({ checklistHtml, internalHtml, allHtml, carrierName 
         <h3 className="font-semibold text-gray-800">Create Jira Ticket</h3>
         <p className="text-sm text-gray-500">Creates a new ticket with the integration checklist as description.</p>
         <div className="flex items-center gap-3">
+          <input
+            value={projectKey}
+            onChange={e => setProjectKey(e.target.value.toUpperCase())}
+            placeholder="Project key (e.g. CI)"
+            className="border rounded px-3 py-1.5 text-sm w-44"
+          />
           <button
             onClick={() => exportTo('jira-create')}
-            disabled={states['jira-create'].status === 'loading'}
+            disabled={!projectKey.trim() || states['jira-create'].status === 'loading'}
             className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50"
           >
             Create Ticket
