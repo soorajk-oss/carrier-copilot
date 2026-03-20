@@ -99,7 +99,7 @@ export async function generateArtifacts(
     .join('')
 
   // Strip markdown code fences (known model behaviour even when instructed otherwise)
-  const stripped = rawText.replace(/^```(?:json)?\n?/m, '').replace(/\n?```$/m, '').trim()
+  const stripped = rawText.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim()
 
   let parsed: GeneratedArtifacts
   try {

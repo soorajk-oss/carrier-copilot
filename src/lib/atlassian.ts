@@ -18,10 +18,10 @@ async function atlassianFetch(url: string, options: RequestInit): Promise<Respon
   const res = await fetch(url, {
     ...options,
     headers: {
+      ...(options.headers ?? {}),
       'Authorization': authHeader(),
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      ...(options.headers ?? {}),
     },
   })
 
