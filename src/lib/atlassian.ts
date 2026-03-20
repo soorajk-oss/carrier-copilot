@@ -33,11 +33,12 @@ async function atlassianFetch(url: string, options: RequestInit): Promise<Respon
 }
 
 export async function createJiraTicket(summary: string, descriptionAdf: AdfDoc, projectKey?: string): Promise<ExportResult> {
+  const resolvedKey = projectKey || (process.env.JIRA_PROJECT_KEY ?? '').split(',')[0].trim()
   const res = await atlassianFetch(`${baseUrl()}/rest/api/3/issue`, {
     method: 'POST',
     body: JSON.stringify({
       fields: {
-        project: { key: projectKey || (process.env.JIRA_PROJECT_KEY ?? '').split(',')[0].trim() },
+        project: { key: resolvedKey },
         summary,
         description: descriptionAdf,
         issuetype: { name: 'Task' },
