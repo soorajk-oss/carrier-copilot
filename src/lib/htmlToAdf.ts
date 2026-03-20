@@ -29,17 +29,24 @@ export function htmlToAdf(html: string): AdfDoc {
   return { version: 1, type: 'doc', content }
 }
 
+function makeParagraph(content: AdfNode[]): AdfNode | null {
+  if (content.length === 0) return null
+  return { type: 'paragraph', content }
+}
+
 function convertElement($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode | null {
   if (el.type !== 'tag') return null
   const tag = el.tagName.toLowerCase()
 
   if (tag === 'p') {
-    return { type: 'paragraph', content: convertInline($, el) }
+    return makeParagraph(convertInline($, el))
   }
 
   if (tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'h4') {
     const level = parseInt(tag.charAt(1))
-    return { type: 'heading', attrs: { level }, content: convertInline($, el) }
+    const inlineContent = convertInline($, el)
+    if (inlineContent.length === 0) return null
+    return { type: 'heading', attrs: { level }, content: inlineContent }
   }
 
   if (tag === 'ul') {
@@ -54,7 +61,7 @@ function convertElement($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode | n
       type: 'bulletList',
       content: $(el).children('li').map((_, li) => ({
         type: 'listItem',
-        content: [{ type: 'paragraph', content: convertInline($, li) }],
+        content: [makeParagraph(convertInline($, li))].filter(Boolean),
       })).get(),
     }
   }
@@ -64,7 +71,7 @@ function convertElement($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode | n
       type: 'orderedList',
       content: $(el).children('li').map((_, li) => ({
         type: 'listItem',
-        content: [{ type: 'paragraph', content: convertInline($, li) }],
+        content: [makeParagraph(convertInline($, li))].filter(Boolean),
       })).get(),
     }
   }
@@ -78,7 +85,7 @@ function convertElement($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode | n
           const isHeader = cell.tagName.toLowerCase() === 'th'
           return {
             type: isHeader ? 'tableHeader' : 'tableCell',
-            content: [{ type: 'paragraph', content: convertInline($, cell) }],
+            content: [makeParagraph(convertInline($, cell))].filter(Boolean),
           }
         }).get(),
       })).get(),
@@ -96,7 +103,7 @@ function convertTaskItem($: cheerio.CheerioAPI, li: cheerio.Element): AdfNode {
   return {
     type: 'taskItem',
     attrs: { state: isChecked ? 'DONE' : 'TODO' },
-    content: [{ type: 'paragraph', content: convertInline($, li) }],
+    content: convertInline($, li),
   }
 }
 
