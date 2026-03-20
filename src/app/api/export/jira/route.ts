@@ -22,6 +22,6 @@ export async function POST(req: Request) {
 
     return Response.json({ error: `Unknown action: ${action}` }, { status: 400 })
   } catch (err: unknown) {
-    return Response.json({ error: (err as Error).message }, { status: 500 })
+    return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 })
   }
 }
