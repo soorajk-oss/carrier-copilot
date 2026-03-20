@@ -75,14 +75,14 @@ export async function generateArtifacts(
 
   type ContentBlock =
     | { type: 'text'; text: string }
-    | { type: 'image'; source: { type: 'base64'; media_type: string; data: string } }
+    | { type: 'image'; source: { type: 'base64'; media_type: 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp'; data: string } }
 
   const userContent: ContentBlock[] = [{ type: 'text', text: textBlock }]
 
   for (const img of imageFiles) {
     userContent.push({
       type: 'image',
-      source: { type: 'base64', media_type: img.mediaType!, data: img.content },
+      source: { type: 'base64', media_type: img.mediaType! as 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp', data: img.content },
     })
   }
 

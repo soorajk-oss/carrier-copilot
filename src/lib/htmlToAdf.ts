@@ -1,7 +1,10 @@
 // src/lib/htmlToAdf.ts
 // Converts TipTap HTML output to Atlassian Document Format (ADF)
 
-import * as cheerio from 'cheerio'
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const cheerio = require('cheerio') as typeof import('cheerio')
+
+type CheerioAPI = ReturnType<typeof cheerio.load>
 
 type AdfNode = {
   type: string
@@ -17,11 +20,17 @@ type AdfDoc = {
   content: AdfNode[]
 }
 
+// Internal type alias for cheerio element nodes (avoids domhandler version conflict)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CheerioEl = any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CheerioTextNode = any
+
 export function htmlToAdf(html: string): AdfDoc {
   const $ = cheerio.load(`<body>${html}</body>`, { xmlMode: false })
   const content: AdfNode[] = []
 
-  $('body').children().each((_, el) => {
+  $('body').children().each((_: number, el: CheerioEl) => {
     const node = convertElement($, el)
     if (node) content.push(node)
   })
@@ -34,9 +43,9 @@ function makeParagraph(content: AdfNode[]): AdfNode | null {
   return { type: 'paragraph', content }
 }
 
-function convertElement($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode | null {
+function convertElement($: CheerioAPI, el: CheerioEl): AdfNode | null {
   if (el.type !== 'tag') return null
-  const tag = el.tagName.toLowerCase()
+  const tag = (el.tagName || el.name || '').toLowerCase()
 
   if (tag === 'p') {
     return makeParagraph(convertInline($, el))
@@ -54,12 +63,12 @@ function convertElement($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode | n
     if (isTaskList) {
       return {
         type: 'taskList',
-        content: $(el).children('li').map((_, li) => convertTaskItem($, li)).get(),
+        content: $(el).children('li').map((_: number, li: CheerioEl) => convertTaskItem($, li)).get(),
       }
     }
     return {
       type: 'bulletList',
-      content: $(el).children('li').map((_, li) => ({
+      content: $(el).children('li').map((_: number, li: CheerioEl) => ({
         type: 'listItem',
         content: [makeParagraph(convertInline($, li))].filter(Boolean),
       })).get(),
@@ -69,7 +78,7 @@ function convertElement($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode | n
   if (tag === 'ol') {
     return {
       type: 'orderedList',
-      content: $(el).children('li').map((_, li) => ({
+      content: $(el).children('li').map((_: number, li: CheerioEl) => ({
         type: 'listItem',
         content: [makeParagraph(convertInline($, li))].filter(Boolean),
       })).get(),
@@ -79,10 +88,11 @@ function convertElement($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode | n
   if (tag === 'table') {
     return {
       type: 'table',
-      content: $(el).find('tr').map((_, tr) => ({
+      content: $(el).find('tr').map((_: number, tr: CheerioEl) => ({
         type: 'tableRow',
-        content: $(tr).children('th, td').map((_, cell) => {
-          const isHeader = cell.tagName.toLowerCase() === 'th'
+        content: $(tr).children('th, td').map((_2: number, cell: CheerioEl) => {
+          const cellTag = (cell.tagName || cell.name || '').toLowerCase()
+          const isHeader = cellTag === 'th'
           return {
             type: isHeader ? 'tableHeader' : 'tableCell',
             content: [makeParagraph(convertInline($, cell))].filter(Boolean),
@@ -98,7 +108,7 @@ function convertElement($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode | n
   return { type: 'paragraph', content: [{ type: 'text', text }] }
 }
 
-function convertTaskItem($: cheerio.CheerioAPI, li: cheerio.Element): AdfNode {
+function convertTaskItem($: CheerioAPI, li: CheerioEl): AdfNode {
   const isChecked = $(li).attr('data-checked') === 'true'
   return {
     type: 'taskItem',
@@ -107,18 +117,18 @@ function convertTaskItem($: cheerio.CheerioAPI, li: cheerio.Element): AdfNode {
   }
 }
 
-function convertInline($: cheerio.CheerioAPI, el: cheerio.Element): AdfNode[] {
+function convertInline($: CheerioAPI, el: CheerioEl): AdfNode[] {
   const nodes: AdfNode[] = []
 
-  $(el).contents().each((_, child) => {
+  $(el).contents().each((_: number, child: CheerioTextNode) => {
     if (child.type === 'text') {
-      const text = (child as cheerio.Text).data
+      const text = child.data as string | undefined
       if (text?.trim()) nodes.push({ type: 'text', text })
       return
     }
     if (child.type !== 'tag') return
 
-    const tag = (child as cheerio.Element).tagName.toLowerCase()
+    const tag = (child.tagName || child.name || '').toLowerCase()
     const innerText = $(child).text()
 
     if (tag === 'strong' || tag === 'b') {

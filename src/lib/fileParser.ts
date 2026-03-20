@@ -22,10 +22,12 @@ export async function parseFile(file: File): Promise<ParsedFile> {
 
   if (mimeType === 'application/pdf') {
     const buffer = Buffer.from(await file.arrayBuffer())
-    const pdfParse = (await import('pdf-parse')).default
-    const data = await pdfParse(buffer)
-    if (!data.text.trim()) throw new Error(`No text could be extracted from PDF: ${file.name}`)
-    return { name: file.name, type: 'text', content: data.text }
+    const { PDFParse } = await import('pdf-parse')
+    const parser = new PDFParse({ data: new Uint8Array(buffer) })
+    const result = await parser.getText()
+    const text = result.text ?? ''
+    if (!text.trim()) throw new Error(`No text could be extracted from PDF: ${file.name}`)
+    return { name: file.name, type: 'text', content: text }
   }
 
   if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
