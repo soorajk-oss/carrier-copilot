@@ -3,7 +3,7 @@ import { createJiraTicket, addJiraComment } from '@/lib/atlassian'
 
 export async function POST(req: Request) {
   const body = await req.json()
-  const { action } = body
+const { action } = body
 
   try {
     if (action === 'create') {
@@ -22,6 +22,6 @@ export async function POST(req: Request) {
 
     return Response.json({ error: `Unknown action: ${action}` }, { status: 400 })
   } catch (err: unknown) {
-    return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 })
+return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 })
   }
 }

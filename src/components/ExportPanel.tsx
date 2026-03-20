@@ -98,7 +98,7 @@ export function ExportPanel({ checklistHtml, internalHtml, allHtml, carrierName 
             value={projectKey}
             onChange={e => setProjectKey(e.target.value.toUpperCase())}
             placeholder="Project key (e.g. CI)"
-            className="border rounded px-3 py-1.5 text-sm w-44"
+            className="border rounded px-3 py-1.5 text-sm w-44 text-gray-900"
           />
           <button
             onClick={() => exportTo('jira-create')}
@@ -120,7 +120,7 @@ export function ExportPanel({ checklistHtml, internalHtml, allHtml, carrierName 
             value={ticketId}
             onChange={e => setTicketId(e.target.value)}
             placeholder="Ticket ID (e.g. CI-42)"
-            className="border rounded px-3 py-1.5 text-sm w-40"
+            className="border rounded px-3 py-1.5 text-sm w-40 text-gray-900"
           />
           <button
             onClick={() => exportTo('jira-comment')}
@@ -158,7 +158,7 @@ export function ExportPanel({ checklistHtml, internalHtml, allHtml, carrierName 
             value={pageId}
             onChange={e => setPageId(e.target.value)}
             placeholder="Page ID (e.g. 12345678)"
-            className="border rounded px-3 py-1.5 text-sm w-44"
+            className="border rounded px-3 py-1.5 text-sm w-44 text-gray-900"
           />
           <button
             onClick={() => exportTo('confluence-update')}

@@ -37,7 +37,7 @@ export async function createJiraTicket(summary: string, descriptionAdf: AdfDoc, 
     method: 'POST',
     body: JSON.stringify({
       fields: {
-        project: { key: projectKey ?? process.env.JIRA_PROJECT_KEY },
+        project: { key: projectKey || (process.env.JIRA_PROJECT_KEY ?? '').split(',')[0].trim() },
         summary,
         description: descriptionAdf,
         issuetype: { name: 'Task' },

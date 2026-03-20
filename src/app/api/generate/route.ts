@@ -82,8 +82,7 @@ export async function POST(req: Request) {
     const artifacts = await generateArtifacts(carrierFormData, parsedFiles)
     return Response.json(artifacts)
   } catch (err: unknown) {
-    console.error('[generate] ERROR:', err)
-    return Response.json(
+return Response.json(
       { error: `Generation failed: ${(err as Error).message}` },
       { status: 500 }
     )
