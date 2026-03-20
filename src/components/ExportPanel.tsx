@@ -21,6 +21,9 @@ interface Props {
 
 export function ExportPanel({ checklistHtml, internalHtml, allHtml, carrierName }: Props) {
   const [projectKey, setProjectKey] = useState('')
+  const [workArea, setWorkArea] = useState('')
+  const [teamName, setTeamName] = useState('')
+  const [track, setTrack] = useState('')
   const [ticketId, setTicketId] = useState('')
   const [pageId, setPageId] = useState('')
   const [states, setStates] = useState<Record<ExportAction, ExportState>>({
@@ -43,7 +46,7 @@ export function ExportPanel({ checklistHtml, internalHtml, allHtml, carrierName 
 
     if (action === 'jira-create') {
       endpoint = '/api/export/jira'
-      body = { action: 'create', summary: pageTitle, checklistHtml, projectKey }
+      body = { action: 'create', summary: pageTitle, checklistHtml, projectKey, workArea, teamName, track }
     } else if (action === 'jira-comment') {
       endpoint = '/api/export/jira'
       body = { action: 'comment', ticketId, internalHtml }
@@ -93,16 +96,33 @@ export function ExportPanel({ checklistHtml, internalHtml, allHtml, carrierName 
       <div className="border rounded-lg p-4 space-y-3">
         <h3 className="font-semibold text-gray-800">Create Jira Ticket</h3>
         <p className="text-sm text-gray-500">Creates a new ticket with the integration checklist as description.</p>
-        <div className="flex items-center gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <input
             value={projectKey}
             onChange={e => setProjectKey(e.target.value.toUpperCase())}
-            placeholder="Project key (e.g. CI)"
-            className="border rounded px-3 py-1.5 text-sm w-44 text-gray-900"
+            placeholder="Project key (e.g. DSCO)"
+            className="border rounded px-3 py-1.5 text-sm text-gray-900"
           />
+          <select value={workArea} onChange={e => setWorkArea(e.target.value)}
+            className="border rounded px-3 py-1.5 text-sm text-gray-900">
+            <option value="">Work area…</option>
+            {['Domain - Shipflex','Domain - Network & Capacity Management','Domain - Misc','Platform BE','Platform FE','Platform DevOps','Platform Mobile','Platform Security','Test Suite','Platform Workflow'].map(v => <option key={v} value={v}>{v}</option>)}
+          </select>
+          <select value={teamName} onChange={e => setTeamName(e.target.value)}
+            className="border rounded px-3 py-1.5 text-sm text-gray-900">
+            <option value="">Team name…</option>
+            {['Domain - Encore','Domain - SIQ','BE','FE','DevOps','SDET','Design','Data','Mobile (LOTR)','Algorithm'].map(v => <option key={v} value={v}>{v}</option>)}
+          </select>
+          <select value={track} onChange={e => setTrack(e.target.value)}
+            className="border rounded px-3 py-1.5 text-sm text-gray-900">
+            <option value="">Track…</option>
+            {['FR/Client','Platform Roadmap'].map(v => <option key={v} value={v}>{v}</option>)}
+          </select>
+        </div>
+        <div className="flex items-center gap-3">
           <button
             onClick={() => exportTo('jira-create')}
-            disabled={!projectKey.trim() || states['jira-create'].status === 'loading'}
+            disabled={!projectKey.trim() || !workArea || !teamName || !track || states['jira-create'].status === 'loading'}
             className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50"
           >
             Create Ticket

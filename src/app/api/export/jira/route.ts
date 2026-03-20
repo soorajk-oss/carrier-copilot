@@ -7,9 +7,9 @@ const { action } = body
 
   try {
     if (action === 'create') {
-      const { summary, checklistHtml, projectKey } = body
+      const { summary, checklistHtml, projectKey, workArea, teamName, track } = body
       const adf = htmlToAdf(checklistHtml)
-      const result = await createJiraTicket(summary, adf, projectKey)
+      const result = await createJiraTicket(summary, adf, projectKey, { workArea, teamName, track })
       return Response.json(result)
     }
 
@@ -22,6 +22,7 @@ const { action } = body
 
     return Response.json({ error: `Unknown action: ${action}` }, { status: 400 })
   } catch (err: unknown) {
-return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 })
+    console.error('[jira]', err instanceof Error ? err.message : err)
+    return Response.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 })
   }
 }

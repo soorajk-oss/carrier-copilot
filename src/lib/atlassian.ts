@@ -32,7 +32,13 @@ async function atlassianFetch(url: string, options: RequestInit): Promise<Respon
   return res
 }
 
-export async function createJiraTicket(summary: string, descriptionAdf: AdfDoc, projectKey?: string): Promise<ExportResult> {
+interface JiraCustomFields {
+  workArea?: string
+  teamName?: string
+  track?: string
+}
+
+export async function createJiraTicket(summary: string, descriptionAdf: AdfDoc, projectKey?: string, customFields?: JiraCustomFields): Promise<ExportResult> {
   const resolvedKey = projectKey || (process.env.JIRA_PROJECT_KEY ?? '').split(',')[0].trim()
   const res = await atlassianFetch(`${baseUrl()}/rest/api/3/issue`, {
     method: 'POST',
@@ -41,7 +47,10 @@ export async function createJiraTicket(summary: string, descriptionAdf: AdfDoc, 
         project: { key: resolvedKey },
         summary,
         description: descriptionAdf,
-        issuetype: { name: 'Task' },
+        issuetype: { name: 'Story' },
+        ...(customFields?.workArea && { customfield_12093: { value: customFields.workArea } }),
+        ...(customFields?.teamName && { customfield_12129: { value: customFields.teamName } }),
+        ...(customFields?.track && { customfield_12699: { value: customFields.track } }),
       },
     }),
   })
