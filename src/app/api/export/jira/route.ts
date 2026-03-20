@@ -9,6 +9,7 @@ const { action } = body
     if (action === 'create') {
       const { summary, checklistHtml, projectKey, workArea, teamName, track } = body
       const adf = htmlToAdf(checklistHtml)
+      console.log('[jira create] adf:', JSON.stringify(adf).slice(0, 500))
       const result = await createJiraTicket(summary, adf, projectKey, { workArea, teamName, track })
       return Response.json(result)
     }

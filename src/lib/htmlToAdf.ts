@@ -26,7 +26,11 @@ type CheerioEl = any
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type CheerioTextNode = any
 
+let _localIdCounter = 0
+function localId() { return `local-${++_localIdCounter}` }
+
 export function htmlToAdf(html: string): AdfDoc {
+  _localIdCounter = 0
   const $ = cheerio.load(`<body>${html}</body>`, { xmlMode: false })
   const content: AdfNode[] = []
 
@@ -63,6 +67,7 @@ function convertElement($: CheerioAPI, el: CheerioEl): AdfNode | null {
     if (isTaskList) {
       return {
         type: 'taskList',
+        attrs: { localId: localId() },
         content: $(el).children('li').map((_: number, li: CheerioEl) => convertTaskItem($, li)).get(),
       }
     }
@@ -112,7 +117,7 @@ function convertTaskItem($: CheerioAPI, li: CheerioEl): AdfNode {
   const isChecked = $(li).attr('data-checked') === 'true'
   return {
     type: 'taskItem',
-    attrs: { state: isChecked ? 'DONE' : 'TODO' },
+    attrs: { localId: localId(), state: isChecked ? 'DONE' : 'TODO' },
     content: convertInline($, li),
   }
 }
