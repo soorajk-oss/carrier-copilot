@@ -20,6 +20,7 @@ interface Props {
 
 export function ArtifactEditor({ label, markdown, onChange }: Props) {
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit,
       TaskList,
