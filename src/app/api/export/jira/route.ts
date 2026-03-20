@@ -1,0 +1,27 @@
+import { htmlToAdf } from '@/lib/htmlToAdf'
+import { createJiraTicket, addJiraComment } from '@/lib/atlassian'
+
+export async function POST(req: Request) {
+  const body = await req.json()
+  const { action } = body
+
+  try {
+    if (action === 'create') {
+      const { summary, checklistHtml } = body
+      const adf = htmlToAdf(checklistHtml)
+      const result = await createJiraTicket(summary, adf)
+      return Response.json(result)
+    }
+
+    if (action === 'comment') {
+      const { ticketId, internalHtml } = body
+      const adf = htmlToAdf(internalHtml)
+      const result = await addJiraComment(ticketId, adf)
+      return Response.json(result)
+    }
+
+    return Response.json({ error: `Unknown action: ${action}` }, { status: 400 })
+  } catch (err: unknown) {
+    return Response.json({ error: (err as Error).message }, { status: 500 })
+  }
+}
